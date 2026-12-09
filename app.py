@@ -16,12 +16,16 @@ DB_PASSWORD = "admin123"
 
 @app.route("/user")
 def get_user():
-    # Inyección SQL: concatena la entrada del usuario
     user_id = request.args.get("id")
+    if not user_id:
+        return "Missing id", 400
     conn = sqlite3.connect("users.db")
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM users WHERE id = '" + user_id + "'")
-    return str(cursor.fetchall())
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+        return str(cursor.fetchall())
+    finally:
+        conn.close()
 
 
 @app.route("/ping")
